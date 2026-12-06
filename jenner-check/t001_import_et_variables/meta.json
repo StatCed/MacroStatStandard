@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_import_et_variables",
+  "source_file": "MACRO_TECH_v1_4.sas",
+  "source_blob_sha": "80fa62408fdae77f0d119645c68a2f92b1a2aede",
+  "source_commit": "a7df0a0025805cd74cfef69c1d3b424252183daa",
+  "notes": "Lines 24-56 and 130-392 of the script: the macro-variable declarations, the Excel import cleanup, and the extraction of product/subject/parameter/time lists. proc import is replaced by a 16-row inline sample with the same column layout; the libname points at the working directory."
+}

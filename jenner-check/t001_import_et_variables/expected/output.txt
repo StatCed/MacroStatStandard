@@ -1,0 +1,133 @@
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     1
+
+                                                 The CONTENTS Procedure
+
+                          Data Set Name        TEMP.__22E0794         Observations          16
+                          Member Type          DATA                   Variables             8
+                          Engine               PARQUET                Indexes               0
+                          Created              12/06/2026 13:52:18    Deleted Observations  0
+                          Last Modified        12/06/2026 13:52:18    Compressed            NO
+                          Protection                                  Sorted                NO
+                          Data Set Type
+                          Label
+                          Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+                                        Filename           ././__22e0794.parquet
+                                        Release Created    1.5.135
+                                        Host Created       LINUX
+                                        Inode Number       14867334
+                                        Access Permission  rw-r--r--
+                                        File Size (bytes)  6376
+
+
+                                               Variables in Creation Order
+
+                                              #    Variable    Type    Len
+
+                                              1    Produit     Char     12
+                                              2    Sujet       Char      4
+                                              3    HYDRA_T0    Num       8
+                                              4    HYDRA_T1    Num       8
+                                              5    HYDRA_T2    Num       8
+                                              6    ELAST_T0    Num       8
+                                              7    ELAST_T1    Num       8
+                                              8    ELAST_T2    Num       8
+
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     2
+
+                                                 The CONTENTS Procedure
+
+                          Data Set Name        TEMP.__22E0794         Observations          16
+                          Member Type          DATA                   Variables             8
+                          Engine               PARQUET                Indexes               0
+                          Created              12/06/2026 13:52:18    Deleted Observations  0
+                          Last Modified        12/06/2026 13:52:18    Compressed            NO
+                          Protection                                  Sorted                NO
+                          Data Set Type
+                          Label
+                          Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+                                        Filename           ././__22e0794.parquet
+                                        Release Created    1.5.135
+                                        Host Created       LINUX
+                                        Inode Number       14867339
+                                        Access Permission  rw-r--r--
+                                        File Size (bytes)  6376
+
+
+                                               Variables in Creation Order
+
+                                              #    Variable    Type    Len
+
+                                              1    Produit     Char     12
+                                              2    Sujet       Char      4
+                                              3    HYDRA_T0    Num       8
+                                              4    HYDRA_T1    Num       8
+                                              5    HYDRA_T2    Num       8
+                                              6    ELAST_T0    Num       8
+                                              7    ELAST_T1    Num       8
+                                              8    ELAST_T2    Num       8
+
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     3
+
+Variable  Type
+--------------
+Produit   Char
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     4
+
+Variable
+--------
+Sujet
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     5
+
+Variable
+--------
+Produit
+Sujet
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     6
+
+Variable
+--------
+HYDRA_T0
+HYDRA_T1
+HYDRA_T2
+ELAST_T0
+ELAST_T1
+ELAST_T2
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     7
+
+paraC        paraN
+------------------
+HYDRA            1
+ELAST            2
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     8
+
+paraC
+--------
+HYDRA
+ELAST
+                                                   The Jenner System                13:52 Sunday, December 6, 2026     9
+
+timeC        timeN
+------------------
+T0               1
+T1               2
+T2               3
+                                                   The Jenner System                13:52 Sunday, December 6, 2026    10
+
+PROD_RECODE
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+P1
+P2
+                                                   The Jenner System                13:52 Sunday, December 6, 2026    11
+
+Produit
+------------
+Placebo
+CremeA

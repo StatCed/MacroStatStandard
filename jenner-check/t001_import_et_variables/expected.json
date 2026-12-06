@@ -1,0 +1,16 @@
+{
+  "_captured_at": "2026-12-06T13:52:28.015670Z",
+  "_captured_run_id": "r_1dd2bd3d92ef46958599e1fd458b4c48",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: Library TEMP assigned path=.",
+    "NOTE: The data set TEMP.__22E0794 has 16 observations and 8 variables.",
+    "NOTE: PROC CONTENTS data=TEMP.__22E0794",
+    "NOTE: The data set WORK._POSITION has 6 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}
