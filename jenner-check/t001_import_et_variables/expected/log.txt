@@ -1,0 +1,511 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          ODS escapechar='^';
+4
+5          ods graphics on /
+6                width=3in
+7                imagefmt=jpeg
+8                imagemap=on
+9                imagename="MyBoxplot"
+10               border=off;
+11
+12         *DECLARATION DES MACRO-VARIABLES;
+13
+14         %let table=_22E0794;
+15         %let nombre_decimales=2;
+16         %let plan_experimental=Intra_individuel;
+17         *%let plan_experimental= Groupes_paralleles;
+18         %let lang= ANG;  /* ang/fr */
+19
+20         *--------------------------------------
+21         Liste des macro-variables à renseigner
+22         pour les sous programmes
+23         ;
+24
+25         %let 	delta		= abs 	;
+26         %let 	autresVariables = 	;
+27         %let	libFormat 	= 		;
+28         %let	tableVar 	=  		;
+29         %let 	tableSortie = all	;
+30         %let 	tableEntree= temp._&table ;
+31         %let 	num_etude = &table;
+32
+33
+34         /***Création d'un nouveau style "template"***/
+35
+36         libname temp ".";
+NOTE: ODS Graphics is ON (width=3in, format=JPEG).
+NOTE: Library TEMP assigned path=..
+37
+38         /* sample of the Excel sheet read by the proc import below: product, subject, then PARAMETER_TIME columns */
+39         data temp._&table;
+40         	input Produit :$12. Sujet :$4. HYDRA_T0 HYDRA_T1 HYDRA_T2 ELAST_T0 ELAST_T1 ELAST_T2;
+41         	datalines;
+58         ;
+59         run;
+NOTE: DATA TEMP.__22E0794
+
+NOTE: Processing inline DATALINES (16 lines)
+
+NOTE: The data set TEMP.__22E0794 has 16 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+60
+61         *Suppression des lignes vides;
+62         ods output position=_POSITION;
+NOTE: ODS OUTPUT: POSITION -> WORK._POSITION
+63         proc contents data=&tableEntree order=varnum;
+64         run;
+NOTE: PROC CONTENTS data=TEMP.__22E0794
+
+65
+66         data _POSITION;
+67         	set _POSITION;
+68         	if Num = 1 then do;
+69         		call symput('colonne_produit',variable); end;
+70         	else if Num = 2 then do;
+71         		call symput('colonne_subject',variable); end;
+72
+73         %put
+74         colonne_produit: &colonne_produit
+75         colonne_subject: &colonne_subject;
+76         run;
+WARNING: Apparent symbolic reference COLONNE_PRODUIT not resolved.
+WARNING: Apparent symbolic reference COLONNE_SUBJECT not resolved.
+colonne_produit: &colonne_produit colonne_subject: &colonne_subject
+NOTE: DATA WORK._POSITION
+
+
+NOTE: There were 8 observations read from the data set WORK._POSITION.
+NOTE: The data set WORK._POSITION has 8 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+77
+78         data temp._&table;
+79         	set temp._&table;
+80         	if not missing(&colonne_produit);
+81         	if not missing(&colonne_subject);
+82         run;
+NOTE: DATA TEMP.__22E0794
+
+
+NOTE: There were 16 observations read from the data set TEMP.__22E0794.
+NOTE: The data set TEMP.__22E0794 has 16 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+83
+84
+85
+86
+87
+88         *------------------------------------------------
+89
+90         EXTRACTION et STCOCKAGE dans des macro-variables
+91         des information suivantes
+92         	- variable produit
+93         	- variable sujet
+94         	- liste des variables à analyser
+95         ;
+96
+97         ods trace on;
+98         ods output position=_POSITION;
+NOTE: ODS OUTPUT: POSITION -> WORK._POSITION
+99         proc contents data=&tableEntree order=varnum;
+100        run;
+NOTE: PROC CONTENTS data=TEMP.__22E0794
+
+Output Added:
+-------------
+Name:       Attributes
+Label:      Attributes
+Path:       Contents.Attributes
+-------------
+Output Added:
+-------------
+Name:       EngineHost
+Label:      EngineHost
+Path:       Contents.EngineHost
+-------------
+Output Added:
+-------------
+Name:       Position
+Label:      Position
+Path:       Contents.Position
+-------------
+101
+102        proc sql;
+103        	select variable, type
+104        	into : product, : type_variable_produit
+105        	from _POSITION
+106        	where num = 1
+107        ;
+108        	select variable
+109        	into : subject
+110        	from _POSITION
+111        	where num = 2
+112        ;
+113        	select variable
+114        	into : varClassement separated by ' '
+115        	from _POSITION
+116        	where num < 3
+117        ;
+118        	select variable
+119        	into : varTransposees separated by ' '
+120        	from _POSITION
+121        	where num > 2
+122        ;
+123        quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+124
+125
+126
+127        *Ce marceau de code est obsolète pour la nouvelle version de la macro;
+128
+129        *------------------------------------------------
+130        Si la variaBle produit est numérique
+131        alors on la transforme en charactère
+132        en rajoutant la lettre P à chaque modalité
+133        de la variables produit
+134        ;
+135        /*
+136        %macro changement_type_var_produit();
+137
+138        %if &type_variable_produit = Num %then %do;
+139        	data &tableEntree;
+140        		drop &product;
+141        		rename prodC=&product;
+142        		set &tableEntree;
+143        		prodC = 'P'||strip(&product);
+144        	run;
+145        %end;
+146
+147        %mend;
+148
+149        %changement_type_var_produit();
+150        */
+151
+152        data _POSITION;
+153        	set _POSITION;
+154        	paraC=scan(variable, 1, '_');
+155        	timeC=scan(variable, 2,'_');
+156        	if num > 2 ;
+157        	if length(variable)>1;	*Evite le problème d import des colonnes Excel vides;
+158        run;
+NOTE: DATA WORK._POSITION
+
+
+NOTE: There were 8 observations read from the data set WORK._POSITION.
+NOTE: The data set WORK._POSITION has 6 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+159
+160        proc sort data=_POSITION out=_PARA;
+161        	by paraC ;
+162        run;
+NOTE: PROC SORT data=WORK._POSITION
+
+NOTE: There were 6 observations read from the data set WORK._POSITION.
+NOTE: The data set WORK._PARA has 6 observations and 10 variables.
+NOTE: PROC SORT statement used.
+163
+164        data _PARA;
+165        	set _PARA;
+166        	by paraC ;
+167        	if first.paraC;
+168        run;
+NOTE: DATA WORK._PARA
+
+
+NOTE: There were 6 observations read from the data set WORK._PARA.
+NOTE: The data set WORK._PARA has 2 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+169
+170        proc sort data=_PARA out=_PARA;
+171        	by num;
+172        run;
+NOTE: PROC SORT data=WORK._PARA
+
+NOTE: There were 2 observations read from the data set WORK._PARA.
+NOTE: The data set WORK._PARA has 2 observations and 10 variables.
+NOTE: PROC SORT statement used.
+173
+174        data _PARA;
+175        	set _PARA;
+176        	paraN = _n_;
+177        run;
+NOTE: DATA WORK._PARA
+
+
+NOTE: There were 2 observations read from the data set WORK._PARA.
+NOTE: The data set WORK._PARA has 2 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+178
+179        proc sort data=_POSITION out=_TIME nodupkey;
+180        	by timeC;
+181        run;
+NOTE: PROC SORT data=WORK._POSITION
+
+NOTE: There were 6 observations read from the data set WORK._POSITION.
+NOTE: 3 observations with duplicate key values were deleted.
+NOTE: The data set WORK._TIME has 3 observations and 10 variables.
+NOTE: PROC SORT statement used.
+182
+183        proc sort data=_TIME out=_TIME;
+184        	by num;
+185        run;
+NOTE: PROC SORT data=WORK._TIME
+
+NOTE: There were 3 observations read from the data set WORK._TIME.
+NOTE: The data set WORK._TIME has 3 observations and 10 variables.
+NOTE: PROC SORT statement used.
+186
+187        data _TIME;
+188        	set _TIME;
+189        	timeN = _n_;
+190        run;
+NOTE: DATA WORK._TIME
+
+
+NOTE: There were 3 observations read from the data set WORK._TIME.
+NOTE: The data set WORK._TIME has 3 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+191
+192        proc sql;
+193        	select paraC, paraN
+194        	into : listeParaC separated by ' ', : listeParaN separated by ' '
+195        	from _PARA
+196        	order by paraN
+197        ;
+198        	select paraC
+199        	into : listeFormatPara separated by '!'
+200        	from _PARA
+201        	order by paraN
+202        ;
+203        	select timeC, timeN
+204        	into : listeTimeC separated by ' ', : listeTimeN separated by ' '
+205        	from _TIME
+206        ;
+207        quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+208
+209        /*
+210        data _PROD;
+211        	set &tableEntree;
+212        	prodC = compress(&product);
+213        	obs=_n_;
+214        run;
+215
+216        proc sort data=_PROD out=_PROD nodupkey;
+217        	by prodC;
+218        */
+219
+220        data _PROD;
+221        	set &tableEntree;
+222        	obs=_n_;
+223        run;
+NOTE: DATA WORK._PROD
+
+
+NOTE: There were 16 observations read from the data set TEMP.__22E0794.
+NOTE: The data set WORK._PROD has 16 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+224        proc sort data=_PROD out=_PROD nodupkey;
+225        	by &product;
+226        proc sort data=_PROD out=_PROD;
+NOTE: PROC SORT data=WORK._PROD
+
+NOTE: There were 16 observations read from the data set WORK._PROD.
+NOTE: 14 observations with duplicate key values were deleted.
+NOTE: The data set WORK._PROD has 2 observations and 9 variables.
+NOTE: PROC SORT statement used.
+227        	by obs;
+228        run;
+NOTE: PROC SORT data=WORK._PROD
+
+NOTE: There were 2 observations read from the data set WORK._PROD.
+NOTE: The data set WORK._PROD has 2 observations and 9 variables.
+NOTE: PROC SORT statement used.
+229
+230        *
+231        Le nom des produits est recodé pour gérer
+232        les noms de produits avec des charactères spéciaux
+233        ;
+234
+235        data _PROD;
+236        	retain PROD_RECODE;
+237        	set _PROD;
+238        	PROD_RECODE=compbl(cat('P',_n_));
+239        ;
+240        run;
+NOTE: DATA WORK._PROD
+
+
+NOTE: There were 2 observations read from the data set WORK._PROD.
+NOTE: The data set WORK._PROD has 2 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+241
+242        proc sql;
+243        	select PROD_RECODE
+244        	into : listeProdC separated by ' '
+245        	from _PROD
+246        	order by obs
+247        ;
+248        	select &product
+249        	into : listeFormatProd separated by '!'
+250        	from _PROD
+251        	order by obs
+252        ;
+253        quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+254
+255
+256        proc sql;
+257        	create table &tableEntree as
+258        	select a.PROD_RECODE, b.*
+259        	from _PROD as a, &tableEntree as b
+260        	where a.&product=B.&product
+261        	;
+262        quit;
+NOTE: PROC SQL 
+
+WARNING: This CREATE TABLE statement recursively references the target table. A consequence of this is a possible data integrity problem.
+NOTE: Table TEMP.__22E0794 created, with 16 rows and 9 columns.
+NOTE: PROC SQL statement used.
+263
+264        data &tableEntree;
+265        	rename PROD_RECODE=&product;
+266        	drop &product;
+267        	set &tableEntree;
+268        run;
+NOTE: DATA TEMP.__22E0794
+
+
+NOTE: There were 16 observations read from the data set TEMP.__22E0794.
+NOTE: The data set TEMP.__22E0794 has 16 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+269
+270
+271        %let	variablesDeClassement= &varClassement;
+272        %let	variablesTransposees= &varTransposees;
+273        %let	listeParametres = &listeParaC ;
+274        %let	listeFormatsParametre = &listeFormatPara ;
+275        %let	listeProduits = &listeProdC ;
+276        %let	listeFormatsProduit = &listeFormatProd;
+277        %let	listeTemps = &listeTimeC ;
+278        %let	listeTempsNum = &listeTimeN;
+279
+280
+281        %put _global_;
+282
+283
+284
+285
+286        *-----------------------------------------------
+287        En cas de variable importer au format charactère
+288        On s'assure que toutes les variables sont bien
+289        numériques
+290        ;
+291
+292        proc sort data=&tableEntree out=&tableEntree;
+293        	by &varClassement;
+294        run;
+GLOBAL AUTRESVARIABLES
+GLOBAL COLONNE_PRODUIT Produit 
+GLOBAL COLONNE_SUBJECT Sujet   
+GLOBAL DELTA abs
+GLOBAL LANG ANG
+GLOBAL LIBFORMAT
+GLOBAL LISTEFORMATPARA HYDRA!ELAST
+GLOBAL LISTEFORMATPROD Placebo!CremeA
+GLOBAL LISTEFORMATSPARAMETRE HYDRA!ELAST
+GLOBAL LISTEFORMATSPRODUIT Placebo!CremeA
+GLOBAL LISTEPARAC HYDRA ELAST
+GLOBAL LISTEPARAMETRES HYDRA ELAST
+GLOBAL LISTEPARAN 1 2
+GLOBAL LISTEPRODC P1 P2
+GLOBAL LISTEPRODUITS P1 P2
+GLOBAL LISTETEMPS T0 T1 T2
+GLOBAL LISTETEMPSNUM 1 2 3
+GLOBAL LISTETIMEC T0 T1 T2
+GLOBAL LISTETIMEN 1 2 3
+GLOBAL NOMBRE_DECIMALES 2
+GLOBAL NUM_ETUDE _22E0794
+GLOBAL PLAN_EXPERIMENTAL Intra_individuel
+GLOBAL PRODUCT Produit
+GLOBAL SUBJECT Sujet
+GLOBAL TABLE _22E0794
+GLOBAL TABLEENTREE temp.__22E0794
+GLOBAL TABLESORTIE all
+GLOBAL TABLEVAR
+GLOBAL TYPE_VARIABLE_PRODUIT Char
+GLOBAL VARCLASSEMENT Produit Sujet
+GLOBAL VARIABLESDECLASSEMENT Produit Sujet
+GLOBAL VARIABLESTRANSPOSEES HYDRA_T0 HYDRA_T1 HYDRA_T2 ELAST_T0 ELAST_T1 ELAST_T2
+GLOBAL VARTRANSPOSEES HYDRA_T0 HYDRA_T1 HYDRA_T2 ELAST_T0 ELAST_T1 ELAST_T2
+NOTE: PROC SORT data=TEMP.__22E0794
+
+NOTE: There were 16 observations read from the data set TEMP.__22E0794.
+NOTE: The data set TEMP.__22E0794 has 16 observations and 8 variables.
+NOTE: PROC SORT statement used.
+295        proc transpose data=&tableEntree out=&tableEntree;
+296        	var &varTransposees;
+297        	by  &varClassement;
+298        run;
+NOTE: PROC TRANSPOSE data=TEMP.__22E0794
+
+NOTE: The data set TEMP.__22E0794 has 96 observations and 4 variables.
+299
+300        data &tableEntree;
+301        	set &tableEntree;
+302        	value=input(col1, numx32.);
+303        run;
+NOTE: DATA TEMP.__22E0794
+
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      302:14
+
+NOTE: There were 96 observations read from the data set TEMP.__22E0794.
+NOTE: The data set TEMP.__22E0794 has 96 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+304
+305        proc transpose data=&tableEntree out=&tableEntree;
+306        	var value;
+307        	id _name_;
+308        	by &varClassement;
+309        run;
+NOTE: PROC TRANSPOSE data=TEMP.__22E0794
+
+NOTE: The data set TEMP.__22E0794 has 16 observations and 9 variables.
+310
+311
+312
+313
+314
